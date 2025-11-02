@@ -1,0 +1,884 @@
+import React, { useState, useEffect } from 'react';
+import { MapPin, Navigation, Zap, TrendingUp, Award, Bell, Menu, X, ChevronRight, Clock, DollarSign, Leaf, Users, Car, Target, Star, Gift, Trophy, Calendar, AlertCircle, Navigation2, BarChart3, Train, MessageSquare, Flame, ArrowUp, ArrowDown, Heart } from 'lucide-react';
+
+const ParkSmartApp = () => {
+  const [activeTab, setActiveTab] = useState('map');
+  const [selectedSpot, setSelectedSpot] = useState(null);
+  const [showBooking, setShowBooking] = useState(false);
+  const [showRoute, setShowRoute] = useState(false);
+  const [showTraffic, setShowTraffic] = useState(true);
+  const [bookingDuration, setBookingDuration] = useState(2);
+  const [notifications, setNotifications] = useState([
+    { id: 1, type: 'alert', message: 'High traffic near Downtown Mall', time: '2m ago' },
+    { id: 2, type: 'success', message: 'Parking spot available at City Center', time: '5m ago' }
+  ]);
+  
+  const [userData, setUserData] = useState({
+    name: 'Alex Chen',
+    ecoScore: 8750,
+    level: 12,
+    carbonSaved: 245,
+    streak: 7,
+    achievements: 18,
+    totalBookings: 156,
+    points: 2450
+  });
+
+  const [parkingSpots, setParkingSpots] = useState([
+    {
+      id: 1,
+      name: 'City Center Parking',
+      available: 12,
+      total: 50,
+      price: 8,
+      distance: 0.3,
+      evCharging: true,
+      lat: 28.6139,
+      lng: 77.2090,
+      prediction: 'High availability next 2hrs',
+      congestion: 'low',
+      aiScore: 95
+    },
+    {
+      id: 2,
+      name: 'Downtown Mall',
+      available: 3,
+      total: 40,
+      price: 12,
+      distance: 0.8,
+      evCharging: true,
+      lat: 28.6169,
+      lng: 77.2070,
+      prediction: 'Filling fast - book now',
+      congestion: 'high',
+      aiScore: 65
+    },
+    {
+      id: 3,
+      name: 'Metro Station Plaza',
+      available: 25,
+      total: 60,
+      price: 6,
+      distance: 1.2,
+      evCharging: false,
+      lat: 28.6119,
+      lng: 77.2110,
+      prediction: 'Stable availability',
+      congestion: 'medium',
+      aiScore: 88
+    },
+    {
+      id: 4,
+      name: 'Business District',
+      available: 8,
+      total: 35,
+      price: 15,
+      distance: 2.1,
+      evCharging: true,
+      lat: 28.6089,
+      lng: 77.2050,
+      prediction: 'Peak hours - higher rates',
+      congestion: 'high',
+      aiScore: 72
+    }
+  ]);
+
+  const achievements = [
+    { id: 1, name: 'Eco Warrior', desc: 'Save 100kg CO₂', progress: 100, unlocked: true, icon: '🌱', points: 500 },
+    { id: 2, name: 'Early Bird', desc: 'Park during off-peak 10 times', progress: 100, unlocked: true, icon: '🌅', points: 300 },
+    { id: 3, name: 'EV Champion', desc: 'Use EV charging 25 times', progress: 76, unlocked: false, icon: '⚡', points: 400 },
+    { id: 4, name: 'Route Master', desc: 'Use AI route 50 times', progress: 64, unlocked: false, icon: '🗺️', points: 350 },
+    { id: 5, name: 'Week Warrior', desc: '7-day parking streak', progress: 100, unlocked: true, icon: '🔥', points: 600 },
+    { id: 6, name: 'Community Hero', desc: 'Report 20 traffic updates', progress: 45, unlocked: false, icon: '👥', points: 250 }
+  ];
+
+  const [challenges, setChallenges] = useState([
+    { id: 1, title: 'Off-Peak Parking', desc: 'Park during off-peak hours', progress: 1, target: 2, reward: 150, icon: '⏰' },
+    { id: 2, title: 'Eco Route', desc: 'Use AI recommended route', progress: 2, target: 3, reward: 200, icon: '🌿' },
+    { id: 3, title: 'Transit Combo', desc: 'Park & use public transit', progress: 0, target: 1, reward: 250, icon: '🚇' }
+  ]);
+
+  const rewards = [
+    { id: 1, name: 'Free 2hr Parking', cost: 500, desc: 'Valid at any location', icon: '🅿️' },
+    { id: 2, name: '20% Off EV Charging', cost: 300, desc: 'One-time use', icon: '⚡' },
+    { id: 3, name: 'Premium AI Access', cost: 1000, desc: '1 month subscription', icon: '🤖' },
+    { id: 4, name: 'Carbon Certificate', cost: 2000, desc: 'Official CO₂ offset proof', icon: '🌍' }
+  ];
+
+  const transitOptions = [
+    { id: 1, type: 'Metro', name: 'Rajiv Chowk Station', distance: 0.5, time: 8, cost: 30, co2Saved: 2.5, icon: '🚇' },
+    { id: 2, type: 'Bus', name: 'DTC Bus Stop', distance: 0.2, time: 12, cost: 20, co2Saved: 1.8, icon: '🚌' },
+    { id: 3, type: 'Bike Share', name: 'SmartBike Station', distance: 0.1, time: 5, cost: 10, co2Saved: 3.2, icon: '🚲' }
+  ];
+
+  const [communityReports, setCommunityReports] = useState([
+    { id: 1, user: 'Priya S.', message: 'Heavy traffic on MG Road', time: '3m ago', upvotes: 24, verified: true },
+    { id: 2, user: 'Rahul K.', message: 'Parking full at Mall', time: '8m ago', upvotes: 15, verified: true },
+    { id: 3, user: 'Maya P.', message: 'New spots opened at Plaza', time: '12m ago', upvotes: 31, verified: false }
+  ]);
+
+  const analytics = {
+    peakHours: [
+      { hour: '8AM', occupancy: 85 },
+      { hour: '12PM', occupancy: 92 },
+      { hour: '6PM', occupancy: 95 },
+      { hour: '10PM', occupancy: 45 }
+    ],
+    cityImpact: {
+      congestionReduced: 23,
+      co2Saved: 1250,
+      timeSaved: 45,
+      usersActive: 3420
+    }
+  };
+
+  const bookSpot = (spot, duration) => {
+    const booking = {
+      id: Date.now(),
+      spot: spot,
+      duration: duration,
+      price: spot.price * duration,
+      carbonSaved: duration * 0.5,
+      pointsEarned: Math.floor(duration * 50)
+    };
+    
+    setUserData(prev => ({
+      ...prev,
+      points: prev.points + booking.pointsEarned,
+      carbonSaved: prev.carbonSaved + booking.carbonSaved,
+      ecoScore: prev.ecoScore + booking.pointsEarned
+    }));
+    
+    setShowBooking(false);
+    setSelectedSpot(null);
+    
+    setNotifications(prev => [{
+      id: Date.now(),
+      type: 'success',
+      message: `Booking confirmed at ${spot.name}`,
+      time: 'Just now'
+    }, ...prev]);
+  };
+
+  const MapView = () => (
+    <div className="flex-1 relative bg-gray-100">
+      <div className="absolute inset-0">
+        <div className="relative w-full h-full bg-gradient-to-br from-blue-50 to-green-50">
+          {showTraffic && (
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-20 left-10 w-32 h-32 bg-red-500 opacity-20 rounded-full blur-2xl"></div>
+              <div className="absolute top-40 right-20 w-40 h-40 bg-red-500 opacity-20 rounded-full blur-2xl"></div>
+              <div className="absolute bottom-32 left-20 w-36 h-36 bg-yellow-500 opacity-20 rounded-full blur-2xl"></div>
+              <div className="absolute bottom-20 right-10 w-40 h-40 bg-green-500 opacity-20 rounded-full blur-2xl"></div>
+            </div>
+          )}
+          
+          {parkingSpots.map((spot) => (
+            <button
+              key={spot.id}
+              onClick={() => setSelectedSpot(spot)}
+              className={`absolute transform -translate-x-1/2 -translate-y-1/2 ${
+                spot.id === 1 ? 'top-1/2 left-1/2' :
+                spot.id === 2 ? 'top-1/3 left-1/3' :
+                spot.id === 3 ? 'top-2/3 right-1/3' :
+                'bottom-1/3 left-2/3'
+              }`}
+            >
+              <div className={`relative ${selectedSpot?.id === spot.id ? 'scale-110' : ''} transition-transform`}>
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg ${
+                  spot.available > 10 ? 'bg-green-500' :
+                  spot.available > 5 ? 'bg-yellow-500' :
+                  'bg-red-500'
+                }`}>
+                  <Car className="w-6 h-6 text-white" />
+                </div>
+                <div className="absolute -top-2 -right-2 w-6 h-6 bg-white rounded-full shadow-md flex items-center justify-center text-xs font-bold">
+                  {spot.available}
+                </div>
+                {spot.evCharging && (
+                  <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+                    <Zap className="w-3 h-3 text-white" />
+                  </div>
+                )}
+              </div>
+            </button>
+          ))}
+          
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+            <div className="w-4 h-4 bg-blue-600 rounded-full border-4 border-white shadow-lg"></div>
+            <div className="absolute inset-0 w-4 h-4 bg-blue-400 rounded-full animate-ping"></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+        <button className="w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center">
+          <Menu className="w-6 h-6 text-gray-700" />
+        </button>
+        
+        <button 
+          onClick={() => setShowTraffic(!showTraffic)}
+          className={`px-4 py-2 rounded-full shadow-lg font-medium ${
+            showTraffic ? 'bg-red-500 text-white' : 'bg-white text-gray-700'
+          }`}
+        >
+          {showTraffic ? 'Hide' : 'Show'} Traffic
+        </button>
+        
+        <button className="w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center relative">
+          <Bell className="w-6 h-6 text-gray-700" />
+          <div className="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full"></div>
+        </button>
+      </div>
+
+      <div className="absolute top-20 left-4 right-4">
+        <div className="bg-white rounded-2xl shadow-lg p-4 flex items-center space-x-3">
+          <MapPin className="w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search destination..."
+            className="flex-1 outline-none text-gray-700"
+          />
+          <button className="bg-blue-500 text-white p-2 rounded-lg">
+            <Navigation2 className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      <div className="absolute top-36 left-4 right-4">
+        <div className="bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-2xl shadow-lg p-4">
+          <div className="flex items-center justify-between mb-2">
+            <div className="text-sm font-medium">City Impact Today</div>
+            <TrendingUp className="w-4 h-4" />
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <div className="text-2xl font-bold">{analytics.cityImpact.congestionReduced}%</div>
+              <div className="text-xs opacity-90">Less Traffic</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold">{analytics.cityImpact.co2Saved}kg</div>
+              <div className="text-xs opacity-90">CO₂ Saved</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold">{analytics.cityImpact.usersActive}</div>
+              <div className="text-xs opacity-90">Active Users</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="absolute bottom-24 left-4 right-4 flex space-x-2">
+        <button
+          onClick={() => setShowRoute(true)}
+          className="flex-1 bg-white rounded-xl shadow-lg p-3 flex items-center justify-center space-x-2"
+        >
+          <Navigation className="w-5 h-5 text-blue-500" />
+          <span className="font-medium text-gray-700">Route AI</span>
+        </button>
+        <button className="flex-1 bg-white rounded-xl shadow-lg p-3 flex items-center justify-center space-x-2">
+          <Train className="w-5 h-5 text-green-500" />
+          <span className="font-medium text-gray-700">Transit</span>
+        </button>
+      </div>
+
+      {selectedSpot && !showBooking && (
+        <div className="absolute bottom-24 left-4 right-4 bg-white rounded-2xl shadow-2xl p-4">
+          <div className="flex items-start justify-between mb-3">
+            <div className="flex-1">
+              <h3 className="font-bold text-lg text-gray-800">{selectedSpot.name}</h3>
+              <div className="flex items-center space-x-2 mt-1">
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  selectedSpot.available > 10 ? 'bg-green-100 text-green-700' :
+                  selectedSpot.available > 5 ? 'bg-yellow-100 text-yellow-700' :
+                  'bg-red-100 text-red-700'
+                }`}>
+                  {selectedSpot.available} spots
+                </span>
+                <span className="text-gray-500 text-sm">{selectedSpot.distance}km away</span>
+              </div>
+            </div>
+            <button
+              onClick={() => setSelectedSpot(null)}
+              className="text-gray-400"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="flex items-center space-x-3 mb-3">
+            <div className="flex items-center space-x-1 text-gray-600">
+              <DollarSign className="w-4 h-4" />
+              <span className="text-sm font-medium">₹{selectedSpot.price}/hr</span>
+            </div>
+            {selectedSpot.evCharging && (
+              <div className="flex items-center space-x-1 text-blue-600">
+                <Zap className="w-4 h-4" />
+                <span className="text-sm font-medium">EV Charging</span>
+              </div>
+            )}
+            <div className="flex items-center space-x-1 text-purple-600">
+              <Star className="w-4 h-4 fill-current" />
+              <span className="text-sm font-medium">AI: {selectedSpot.aiScore}</span>
+            </div>
+          </div>
+
+          <div className="bg-blue-50 rounded-lg p-3 mb-3">
+            <div className="flex items-start space-x-2">
+              <TrendingUp className="w-4 h-4 text-blue-600 mt-0.5" />
+              <div>
+                <div className="text-sm font-medium text-blue-900">AI Prediction</div>
+                <div className="text-xs text-blue-700">{selectedSpot.prediction}</div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setShowBooking(true)}
+            className="w-full bg-blue-500 text-white py-3 rounded-xl font-semibold hover:bg-blue-600 transition-colors"
+          >
+            Book Now
+          </button>
+        </div>
+      )}
+
+      {showBooking && selectedSpot && (
+        <div className="absolute inset-0 bg-black bg-opacity-50 flex items-end">
+          <div className="bg-white w-full rounded-t-3xl p-6 max-h-[80vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-gray-800">Book Parking</h3>
+              <button onClick={() => setShowBooking(false)}>
+                <X className="w-6 h-6 text-gray-400" />
+              </button>
+            </div>
+
+            <div className="bg-gray-50 rounded-xl p-4 mb-4">
+              <h4 className="font-semibold text-gray-800 mb-2">{selectedSpot.name}</h4>
+              <div className="text-sm text-gray-600">{selectedSpot.distance}km away</div>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Duration</label>
+              <div className="flex space-x-2">
+                {[1, 2, 3, 4].map(hours => (
+                  <button
+                    key={hours}
+                    onClick={() => setBookingDuration(hours)}
+                    className={`flex-1 py-3 rounded-lg font-medium ${
+                      bookingDuration === hours
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-gray-100 text-gray-700'
+                    }`}
+                  >
+                    {hours}h
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-green-50 rounded-xl p-4 mb-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-gray-600">Eco Impact</span>
+                <Leaf className="w-5 h-5 text-green-600" />
+              </div>
+              <div className="text-2xl font-bold text-green-700">{(bookingDuration * 0.5).toFixed(1)}kg CO₂</div>
+              <div className="text-xs text-green-600">Carbon saved vs driving around</div>
+            </div>
+
+            <div className="space-y-2 mb-4">
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600">Parking fee</span>
+                <span className="font-semibold">₹{selectedSpot.price * bookingDuration}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600">Points earned</span>
+                <span className="font-semibold text-purple-600">+{bookingDuration * 50}</span>
+              </div>
+              <div className="border-t pt-2 flex items-center justify-between">
+                <span className="font-bold text-gray-800">Total</span>
+                <span className="font-bold text-xl">₹{selectedSpot.price * bookingDuration}</span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => bookSpot(selectedSpot, bookingDuration)}
+              className="w-full bg-blue-500 text-white py-4 rounded-xl font-semibold text-lg hover:bg-blue-600 transition-colors"
+            >
+              Confirm Booking
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showRoute && (
+        <div className="absolute inset-0 bg-black bg-opacity-50 flex items-end">
+          <div className="bg-white w-full rounded-t-3xl p-6 max-h-[80vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-gray-800">AI Route Optimizer</h3>
+              <button onClick={() => setShowRoute(false)}>
+                <X className="w-6 h-6 text-gray-400" />
+              </button>
+            </div>
+
+            <div className="bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl p-4 mb-4">
+              <div className="flex items-center space-x-2 mb-2">
+                <Navigation className="w-5 h-5" />
+                <span className="font-semibold">Recommended Route</span>
+              </div>
+              <div className="text-2xl font-bold">City Center Parking</div>
+              <div className="text-sm opacity-90">Fastest route with lowest congestion</div>
+            </div>
+
+            <div className="space-y-3 mb-4">
+              <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                <span className="text-sm text-gray-700">Estimated time</span>
+                <span className="font-semibold text-green-700">8 mins</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                <span className="text-sm text-gray-700">Traffic level</span>
+                <span className="font-semibold text-blue-700">Low</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                <span className="text-sm text-gray-700">CO₂ saved</span>
+                <span className="font-semibold text-purple-700">1.2kg</span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowRoute(false)}
+              className="w-full bg-blue-500 text-white py-4 rounded-xl font-semibold hover:bg-blue-600 transition-colors"
+            >
+              Start Navigation
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const GamificationView = () => (
+    <div className="flex-1 overflow-y-auto bg-gradient-to-br from-purple-50 to-blue-50 pb-20">
+      <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6 rounded-b-3xl">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-2xl font-bold">{userData.name}</h2>
+            <div className="flex items-center space-x-2 mt-1">
+              <Trophy className="w-4 h-4" />
+              <span className="text-sm">Level {userData.level}</span>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-3xl font-bold">{userData.ecoScore}</div>
+            <div className="text-sm opacity-90">Eco Score</div>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-3 gap-3 bg-white/10 backdrop-blur-sm rounded-xl p-3">
+          <div className="text-center">
+            <div className="flex items-center justify-center mb-1">
+              <Flame className="w-5 h-5 text-orange-300" />
+            </div>
+            <div className="text-xl font-bold">{userData.streak}</div>
+            <div className="text-xs opacity-90">Day Streak</div>
+          </div>
+          <div className="text-center">
+            <div className="flex items-center justify-center mb-1">
+              <Award className="w-5 h-5 text-yellow-300" />
+            </div>
+            <div className="text-xl font-bold">{userData.achievements}</div>
+            <div className="text-xs opacity-90">Achievements</div>
+          </div>
+          <div className="text-center">
+            <div className="flex items-center justify-center mb-1">
+              <Leaf className="w-5 h-5 text-green-300" />
+            </div>
+            <div className="text-xl font-bold">{userData.carbonSaved}kg</div>
+            <div className="text-xs opacity-90">CO₂ Saved</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-4 -mt-4 bg-white rounded-2xl shadow-lg p-4 mb-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-gray-500 text-sm">Available Points</div>
+            <div className="text-2xl font-bold text-purple-600">{userData.points}</div>
+          </div>
+          <button className="bg-purple-600 text-white px-6 py-2 rounded-xl font-medium">
+            Redeem
+          </button>
+        </div>
+      </div>
+
+      <div className="px-4 mb-6">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-lg font-bold text-gray-800">Daily Challenges</h3>
+          <div className="flex items-center space-x-1 text-blue-600">
+            <Clock className="w-4 h-4" />
+            <span className="text-sm font-medium">12h left</span>
+          </div>
+        </div>
+        
+        <div className="space-y-3">
+          {challenges.map(challenge => (
+            <div key={challenge.id} className="bg-white rounded-xl shadow-md p-4">
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-start space-x-3">
+                  <div className="text-3xl">{challenge.icon}</div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-800">{challenge.title}</h4>
+                    <p className="text-sm text-gray-600">{challenge.desc}</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-bold text-purple-600">+{challenge.reward}</div>
+                  <div className="text-xs text-gray-500">points</div>
+                </div>
+              </div>
+              <div className="mt-3">
+                <div className="flex items-center justify-between text-sm mb-1">
+                  <span className="text-gray-600">{challenge.progress}/{challenge.target}</span>
+                  <span className="font-medium text-gray-700">
+                    {Math.round((challenge.progress / challenge.target) * 100)}%
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-gradient-to-r from-purple-500 to-blue-500 h-2 rounded-full transition-all"
+                    style={{ width: `${(challenge.progress / challenge.target) * 100}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-4 mb-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-3">Achievements</h3>
+        <div className="grid grid-cols-2 gap-3">
+          {achievements.map(achievement => (
+            <div
+              key={achievement.id}
+              className={`rounded-xl p-4 ${
+                achievement.unlocked
+                  ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-white'
+                  : 'bg-white border-2 border-gray-200'
+              }`}
+            >
+              <div className="text-4xl mb-2">{achievement.icon}</div>
+              <h4 className={`font-semibold mb-1 ${achievement.unlocked ? 'text-white' : 'text-gray-800'}`}>
+                {achievement.name}
+              </h4>
+              <p className={`text-xs mb-2 ${achievement.unlocked ? 'text-white/90' : 'text-gray-600'}`}>
+                {achievement.desc}
+              </p>
+              {!achievement.unlocked && (
+                <div>
+                  <div className="w-full bg-gray-200 rounded-full h-1.5 mb-1">
+                    <div
+                      className="bg-blue-500 h-1.5 rounded-full"
+                      style={{ width: `${achievement.progress}%` }}
+                    ></div>
+                  </div>
+                  <div className="text-xs text-gray-500">{achievement.progress}%</div>
+                </div>
+              )}
+              {achievement.unlocked && (
+                <div className="flex items-center space-x-1">
+                  <Star className="w-3 h-3 fill-current" />
+                  <span className="text-xs font-medium">+{achievement.points} pts</span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-4 mb-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-3">Rewards Shop</h3>
+        <div className="space-y-3">
+          {rewards.map(reward => (
+            <div key={reward.id} className="bg-white rounded-xl shadow-md p-4 flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <div className="text-3xl">{reward.icon}</div>
+                <div>
+                  <h4 className="font-semibold text-gray-800">{reward.name}</h4>
+                  <p className="text-sm text-gray-600">{reward.desc}</p>
+                </div>
+              </div>
+              <button
+                className={`px-4 py-2 rounded-lg font-medium ${
+                  userData.points >= reward.cost
+                    ? 'bg-purple-600 text-white hover:bg-purple-700'
+                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                }`}
+                disabled={userData.points < reward.cost}
+              >
+                {reward.cost} pts
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-4 mb-6">
+        <div className="bg-white rounded-xl shadow-md p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-lg font-bold text-gray-800">Leaderboard</h3>
+            <button className="text-blue-600 text-sm font-medium">View All</button>
+          </div>
+          <div className="space-y-2">
+            {[
+              { rank: 1, name: 'Sarah M.', score: 12450, avatar: '👩' },
+              { rank: 2, name: 'John D.', score: 11280, avatar: '👨' },
+              { rank: 3, name: 'You', score: userData.ecoScore, avatar: '🎯', isUser: true }
+            ].map(user => (
+              <div
+                key={user.rank}
+                className={`flex items-center justify-between p-3 rounded-lg ${
+                  user.isUser ? 'bg-purple-50 border-2 border-purple-300' : 'bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center space-x-3">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${
+                    user.rank === 1 ? 'bg-yellow-400 text-white' :
+                    user.rank === 2 ? 'bg-gray-300 text-white' :
+                    'bg-orange-400 text-white'
+                  }`}>
+                    {user.rank}
+                  </div>
+                  <span className="text-2xl">{user.avatar}</span>
+                  <span className="font-medium text-gray-800">{user.name}</span>
+                </div>
+                <div className="text-right">
+                  <div className="font-bold text-gray-800">{user.score.toLocaleString()}</div>
+                  <div className="text-xs text-gray-500">points</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const InsightsView = () => (
+    <div className="flex-1 overflow-y-auto bg-gray-50 pb-20">
+      <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 rounded-b-3xl">
+        <h2 className="text-2xl font-bold mb-2">Smart Insights</h2>
+        <p className="text-sm opacity-90">AI-powered analytics to optimize your parking</p>
+      </div>
+
+      <div className="px-4 mt-4 mb-6">
+        <div className="bg-white rounded-xl shadow-md p-4">
+          <h3 className="font-bold text-gray-800 mb-3 flex items-center">
+            <BarChart3 className="w-5 h-5 mr-2 text-blue-600" />
+            Peak Hours Analysis
+          </h3>
+          <div className="space-y-2">
+            {analytics.peakHours.map((data, idx) => (
+              <div key={idx}>
+                <div className="flex items-center justify-between text-sm mb-1">
+                  <span className="text-gray-600">{data.hour}</span>
+                  <span className="font-medium text-gray-700">{data.occupancy}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className={`h-2 rounded-full ${
+                      data.occupancy > 90 ? 'bg-red-500' :
+                      data.occupancy > 70 ? 'bg-yellow-500' :
+                      'bg-green-500'
+                    }`}
+                    style={{ width: `${data.occupancy}%` }}
+                  ></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="px-4 mb-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+          <Train className="w-5 h-5 mr-2 text-green-600" />
+          Public Transit Alternatives
+        </h3>
+        <div className="space-y-3">
+          {transitOptions.map(option => (
+            <div key={option.id} className="bg-white rounded-xl shadow-md p-4">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start space-x-3">
+                  <div className="text-3xl">{option.icon}</div>
+                  <div>
+                    <h4 className="font-semibold text-gray-800">{option.name}</h4>
+                    <p className="text-sm text-gray-600">{option.type}</p>
+                  </div>
+                </div>
+                <div className="bg-green-100 text-green-700 px-2 py-1 rounded-lg text-xs font-medium">
+                  -{option.co2Saved}kg CO₂
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="text-center bg-gray-50 rounded-lg p-2">
+                  <div className="text-sm font-bold text-gray-800">{option.distance}km</div>
+                  <div className="text-xs text-gray-500">Distance</div>
+                </div>
+                <div className="text-center bg-gray-50 rounded-lg p-2">
+                  <div className="text-sm font-bold text-gray-800">{option.time}min</div>
+                  <div className="text-xs text-gray-500">Time</div>
+                </div>
+                <div className="text-center bg-gray-50 rounded-lg p-2">
+                  <div className="text-sm font-bold text-gray-800">₹{option.cost}</div>
+                  <div className="text-xs text-gray-500">Cost</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-4 mb-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+          <MessageSquare className="w-5 h-5 mr-2 text-orange-600" />
+          Community Reports
+        </h3>
+        <div className="space-y-3">
+          {communityReports.map(report => (
+            <div key={report.id} className="bg-white rounded-xl shadow-md p-4">
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex-1">
+                  <div className="flex items-center space-x-2 mb-1">
+                    <span className="font-semibold text-gray-800">{report.user}</span>
+                    {report.verified && (
+                      <div className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-xs font-medium">
+                        Verified
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-700">{report.message}</p>
+                  <span className="text-xs text-gray-500">{report.time}</span>
+                </div>
+              </div>
+              <div className="flex items-center space-x-2">
+                <button className="flex items-center space-x-1 text-gray-600 hover:text-blue-600">
+                  <ArrowUp className="w-4 h-4" />
+                  <span className="text-sm font-medium">{report.upvotes}</span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-4 mb-6">
+        <div className="bg-gradient-to-br from-blue-500 to-purple-500 text-white rounded-xl shadow-lg p-6">
+          <h3 className="text-xl font-bold mb-4 flex items-center">
+            <Target className="w-6 h-6 mr-2" />
+            AI Recommendations
+          </h3>
+          <div className="space-y-3">
+            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
+              <div className="text-sm font-medium mb-1">🕐 Best Time to Park</div>
+              <div className="text-xs opacity-90">Park after 10 PM for 40% lower rates</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
+              <div className="text-sm font-medium mb-1">📍 Recommended Location</div>
+              <div className="text-xs opacity-90">Metro Plaza has high availability today</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
+              <div className="text-sm font-medium mb-1">🌿 Eco Tip</div>
+              <div className="text-xs opacity-90">Combine parking with metro for 3x points</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const NotificationsView = () => (
+    <div className="flex-1 overflow-y-auto bg-gray-50 pb-20">
+      <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white p-6 rounded-b-3xl">
+        <h2 className="text-2xl font-bold mb-2">Notifications</h2>
+        <p className="text-sm opacity-90">Stay updated with real-time alerts</p>
+      </div>
+
+      <div className="px-4 mt-4">
+        <div className="space-y-3">
+          {notifications.map(notif => (
+            <div key={notif.id} className="bg-white rounded-xl shadow-md p-4">
+              <div className="flex items-start space-x-3">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                  notif.type === 'alert' ? 'bg-red-100' : 'bg-green-100'
+                }`}>
+                  {notif.type === 'alert' ? (
+                    <AlertCircle className="w-5 h-5 text-red-600" />
+                  ) : (
+                    <Bell className="w-5 h-5 text-green-600" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-gray-800">{notif.message}</p>
+                  <span className="text-xs text-gray-500">{notif.time}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col h-screen bg-white max-w-md mx-auto">
+      {activeTab === 'map' && <MapView />}
+      {activeTab === 'gamification' && <GamificationView />}
+      {activeTab === 'insights' && <InsightsView />}
+      {activeTab === 'notifications' && <NotificationsView />}
+
+      <div className="bg-white border-t border-gray-200 px-4 py-3">
+        <div className="flex items-center justify-around">
+          <button
+            onClick={() => setActiveTab('map')}
+            className="flex flex-col items-center space-y-1"
+          >
+            <MapPin className={`w-6 h-6 ${activeTab === 'map' ? 'text-blue-600' : 'text-gray-400'}`} />
+            <span className={`text-xs font-medium ${activeTab === 'map' ? 'text-blue-600' : 'text-gray-400'}`}>
+              Map
+            </span>
+          </button>
+          <button
+            onClick={() => setActiveTab('gamification')}
+            className="flex flex-col items-center space-y-1"
+          >
+            <Trophy className={`w-6 h-6 ${activeTab === 'gamification' ? 'text-blue-600' : 'text-gray-400'}`} />
+            <span className={`text-xs font-medium ${activeTab === 'gamification' ? 'text-blue-600' : 'text-gray-400'}`}>
+              Rewards
+            </span>
+          </button>
+          <button
+            onClick={() => setActiveTab('insights')}
+            className="flex flex-col items-center space-y-1"
+          >
+            <BarChart3 className={`w-6 h-6 ${activeTab === 'insights' ? 'text-blue-600' : 'text-gray-400'}`} />
+            <span className={`text-xs font-medium ${activeTab === 'insights' ? 'text-blue-600' : 'text-gray-400'}`}>
+              Insights
+            </span>
+          </button>
+          <button
+            onClick={() => setActiveTab('notifications')}
+            className="flex flex-col items-center space-y-1 relative"
+          >
+            <Bell className={`w-6 h-6 ${activeTab === 'notifications' ? 'text-blue-600' : 'text-gray-400'}`} />
+            <span className={`text-xs font-medium ${activeTab === 'notifications' ? 'text-blue-600' : 'text-gray-400'}`}>
+              Alerts
+            </span>
+            <div className="absolute top-0 right-2 w-2 h-2 bg-red-500 rounded-full"></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ParkSmartApp;
